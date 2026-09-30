@@ -447,7 +447,7 @@ export default function AcademicsClient({
       : 0
 
   return (
-    <div className="animate-fade-in">
+    <div className="animate-fade-in min-w-0 overflow-x-hidden">
       <Header
         title="Academics"
         subtitle="Player timetable submissions & academic tracking"
@@ -515,17 +515,16 @@ export default function AcademicsClient({
         </div>
 
         {/* Progress */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium text-gray-700">
-              Overall Submission
-              Progress
-            </span>
+        <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 mb-6 min-w-0 overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 mb-3">
+          <span className="text-sm font-medium text-gray-700 min-w-0">
+            Overall Submission Progress
+          </span>
 
-            <span className="text-sm font-bold text-[#4B2D83]">
-              {pct}% complete
-            </span>
-          </div>
+          <span className="text-sm font-bold text-[#4B2D83] whitespace-nowrap">
+            {pct}% complete
+          </span>
+        </div>
 
           <div className="w-full bg-gray-100 rounded-full h-3">
             <div

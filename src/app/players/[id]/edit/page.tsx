@@ -68,7 +68,10 @@ export default function EditPlayerPage() {
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) { toast.error('Image must be under 5 MB'); return }
+    if (file.size > 1 * 1024 * 1024) {
+      toast.error('Image must be under 1 MB')
+      return
+    }
     setImgFile(file)
     setPreview(URL.createObjectURL(file))
   }
@@ -96,29 +99,74 @@ export default function EditPlayerPage() {
   }
 
   const onSubmit = async (data: any) => {
-    setLoading(true)
-    // Upload photo first if changed, then save player data
+  setLoading(true)
+
+  try {
+    // Upload a new photo only if the user selected one.
     const photoUrl = imgFile ? await uploadPhoto() : null
+
     const payload: any = {
       ...data,
-      age:          parseInt(data.age),
-      jerseyNumber: parseInt(data.jerseyNumber),
+
+      // Convert numeric form values safely.
+      age:
+        data.age !== '' &&
+        data.age !== undefined &&
+        data.age !== null
+          ? Number(data.age)
+          : undefined,
+
+      jerseyNumber:
+        data.jerseyNumber !== '' &&
+        data.jerseyNumber !== undefined &&
+        data.jerseyNumber !== null
+          ? Number(data.jerseyNumber)
+          : undefined,
+
+      // An empty string cannot be cast to a MongoDB ObjectId.
+      squad: data.squad || null,
     }
-    if (photoUrl) payload.profileImage = photoUrl
+
+    if (photoUrl) {
+      payload.profileImage = photoUrl
+    }
+
+    console.log('[Edit Player] Sending:', payload)
 
     const res = await fetch(`/api/players/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(payload),
     })
-    setLoading(false)
-    if (res.ok) {
-      toast.success('Player updated successfully!')
-      router.push(`/players/${id}`)
-    } else {
-      toast.error('Failed to update player')
+
+    const result = await res.json().catch(() => null)
+
+    if (!res.ok) {
+      console.error('[Edit Player] Update failed:', result)
+
+      throw new Error(
+        result?.error || `Failed to update player (${res.status})`
+      )
     }
+
+    toast.success('Player updated successfully!')
+
+    router.push(`/players/${id}`)
+    router.refresh()
+  } catch (error) {
+    console.error('[Edit Player Error]', error)
+
+    toast.error(
+      error instanceof Error
+        ? error.message
+        : 'Failed to update player'
+    )
+  } finally {
+    setLoading(false)
   }
+}
 
   if (fetching) return (
     <div className="flex items-center justify-center h-screen">
@@ -142,7 +190,14 @@ export default function EditPlayerPage() {
             <div className="relative">
               <div className="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-purple-900 flex items-center justify-center overflow-hidden shadow-lg">
                 {preview ? (
-                  <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+                  <img
+                    src={preview}
+                    alt="Preview"
+                    decoding="async"
+                    width={96}
+                    height={96}
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
                   <User size={36} className="text-white" />
                 )}
@@ -164,7 +219,9 @@ export default function EditPlayerPage() {
             </div>
             <div className="text-center">
               <p className="text-sm font-medium text-slate-700">Player Photo</p>
-              <p className="text-xs text-slate-400">PNG, JPG or WebP · max 5 MB</p>
+              <p className="text-xs text-slate-400">
+                PNG, JPG or WebP · max 1 MB
+              </p>
               {imgFile && (
                 <p className="text-xs text-emerald-600 mt-1">✓ {imgFile.name} selected</p>
               )}

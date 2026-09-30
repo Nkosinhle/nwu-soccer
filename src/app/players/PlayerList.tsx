@@ -101,6 +101,10 @@ function PlayerCard({
           <img
             src={player.profileImage}
             alt={player.fullName}
+            loading="lazy"
+            decoding="async"
+            width={64}
+            height={64}
             className="w-full h-full object-cover rounded-full"
             onError={() => setImgError(true)}
           />

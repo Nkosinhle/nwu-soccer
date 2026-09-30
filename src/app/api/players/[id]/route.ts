@@ -42,18 +42,141 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   )
 }
 
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   const { id } = await params
-  const { error } = await requireAuth(req, ['admin', 'coach', 'physio'])
+
+  const { error } = await requireAuth(req, [
+    'admin',
+    'coach',
+    'physio',
+  ])
+
   if (error) return error
 
-  await connectDB()
-  const body   = await req.json()
-  const player = await Player.findByIdAndUpdate(id, body, { new: true })
-    .populate('squad', 'name type')
-    .lean()                              // ← was missing .lean()
-  if (!player) return NextResponse.json({ error: 'Player not found' }, { status: 404 })
-  return NextResponse.json(player)
+  try {
+    await connectDB()
+
+    const body = await req.json()
+
+    // --------------------------------------------------
+    // Convert dotted form fields into nested objects
+    // --------------------------------------------------
+
+    const socialMedia = {
+      instagram:
+        body['socialMedia.instagram'] ??
+        body.socialMedia?.instagram ??
+        '',
+
+      facebook:
+        body['socialMedia.facebook'] ??
+        body.socialMedia?.facebook ??
+        '',
+
+      twitter:
+        body['socialMedia.twitter'] ??
+        body.socialMedia?.twitter ??
+        '',
+
+      tiktok:
+        body['socialMedia.tiktok'] ??
+        body.socialMedia?.tiktok ??
+        '',
+    }
+
+    const emergencyContact = {
+      name:
+        body['emergencyContact.name'] ??
+        body.emergencyContact?.name ??
+        '',
+
+      phone:
+        body['emergencyContact.phone'] ??
+        body.emergencyContact?.phone ??
+        '',
+
+      relationship:
+        body['emergencyContact.relationship'] ??
+        body.emergencyContact?.relationship ??
+        '',
+    }
+
+    // Remove the dotted keys.
+    delete body['socialMedia.instagram']
+    delete body['socialMedia.facebook']
+    delete body['socialMedia.twitter']
+    delete body['socialMedia.tiktok']
+
+    delete body['emergencyContact.name']
+    delete body['emergencyContact.phone']
+    delete body['emergencyContact.relationship']
+
+    // Replace them with proper nested objects.
+    body.socialMedia = socialMedia
+    body.emergencyContact = emergencyContact
+
+    // Empty squad means unassigned.
+    if (body.squad === '') {
+      body.squad = null
+    }
+
+    // Validate position.
+    const allowedPositions = [
+      'Goalkeeper',
+      'Defender',
+      'Midfielder',
+      'Striker',
+    ]
+
+    if (
+      body.position &&
+      !allowedPositions.includes(body.position)
+    ) {
+      return NextResponse.json(
+        {
+          error: `Invalid position: ${body.position}`,
+        },
+        { status: 400 }
+      )
+    }
+
+    const player = await Player.findByIdAndUpdate(
+      id,
+      {
+        $set: body,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    )
+      .populate('squad', 'name type')
+      .lean()
+
+    if (!player) {
+      return NextResponse.json(
+        { error: 'Player not found' },
+        { status: 404 }
+      )
+    }
+
+    return NextResponse.json(player)
+  } catch (err: unknown) {
+    console.error('[Player PUT Error]', err)
+
+    const message =
+      err instanceof Error
+        ? err.message
+        : 'Failed to update player'
+
+    return NextResponse.json(
+      { error: message },
+      { status: 400 }
+    )
+  }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
