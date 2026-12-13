@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" role="img" aria-labelledby="title">
+<title>NWU Soccer Institute</title>
+<rect width="520" height="520" rx="48" fill="#fff"/>
+<g transform="translate(260 190)">
+  <ellipse rx="170" ry="62" transform="rotate(-13)" fill="none" stroke="#70259a" stroke-width="24"/>
+  <circle r="105" fill="#9aa6b3" stroke="#68727d" stroke-width="3"/>
+  <g fill="#70259a" stroke="#9aa6b3" stroke-width="9">
+    <path d="M-10 -91 36 -80 49 -42 12 -20 -28 -40 -32 -75Z"/>
+    <path d="M54 -30 91 -8 79 34 37 43 18 7Z"/>
+    <path d="M-92 -35 -45 -51 -18 -13 -36 29 -83 17Z"/>
+    <path d="M-24 44 20 33 55 66 22 98 -27 83 -48 58Z"/>
+  </g>
+  <g fill="#0a9eae" stroke="#9aa6b3" stroke-width="9">
+    <path d="M-99 21 -57 31 -50 76 -82 93 -109 60Z"/>
+    <path d="M-39 34 5 20 35 55 20 91 -30 87Z"/>
+  </g>
+  <path d="M-179 22 C-120 92 92 96 178 -2" fill="none" stroke="#70259a" stroke-width="20" stroke-linecap="round"/>
+</g>
+<g fill="#111" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+  <text x="260" y="365" font-size="48">NWU SOCCER</text>
+  <text x="260" y="420" font-size="48">INSTITUTE</text>
+</g>
+</svg>
