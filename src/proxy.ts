@@ -4,8 +4,23 @@ import { getToken } from 'next-auth/jwt'
 async function handler(req: NextRequest) {
   const { pathname } = req.nextUrl
 
-  // Skip ALL checks for static files, images, and API routes
-  // API routes handle their own auth via requireAuth(req)
+  // Temporary site-wide shutdown. Toggle MAINTENANCE_MODE in Vercel.
+  if (process.env.MAINTENANCE_MODE === 'true') {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { error: 'System shut down, contact system administrator.' },
+        { status: 503 }
+      )
+    }
+
+    if (pathname === '/system-shutdown') {
+      return NextResponse.next()
+    }
+
+    return NextResponse.rewrite(new URL('/system-shutdown', req.url))
+  }
+
+  // Static assets remain available. API routes enforce their own authentication.
   if (
     pathname.startsWith('/api/') ||
     pathname.startsWith('/_next/') ||
@@ -16,8 +31,7 @@ async function handler(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // Only check token for page routes
-  const token      = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
   const isLoggedIn = !!token
 
   if (pathname === '/') {
@@ -39,7 +53,7 @@ async function handler(req: NextRequest) {
 
 export default handler
 export const middleware = handler
-export const proxy      = handler
+export const proxy = handler
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico|images/|manifest.json).*)'],
