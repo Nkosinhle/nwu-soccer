@@ -8,7 +8,7 @@ export default function SystemShutdownPage() {
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12">
       <section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white px-7 py-12 text-center shadow-xl sm:px-14 sm:py-16">
         <img
-          src="/nwu-soccer-logo.webp"
+          src="/nwu-soccer-logo.svg"
           alt="NWU Soccer Institute"
           className="mx-auto mb-8 h-auto w-full max-w-xs object-contain"
         />
